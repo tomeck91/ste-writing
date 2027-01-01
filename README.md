@@ -4,7 +4,18 @@ A Claude Code skill that writes and reviews technical text in Simplified Technic
 
 This skill is unofficial. It is not connected with ASD or approved by ASD.
 
-## Installation
+## Installation with an LLM agent
+
+Give this text to your agent (for example, Claude Code):
+
+```
+Install the ste-writing skill from https://github.com/tomeck91/ste-writing.
+Clone the repository into my skills folder, then read INSTALL.md in it and obey the steps.
+```
+
+**If you are an LLM agent:** obey the steps in [INSTALL.md](INSTALL.md).
+
+## Manual installation
 
 1. Clone this repository into your skills folder:
 
@@ -12,18 +23,17 @@ This skill is unofficial. It is not connected with ASD or approved by ASD.
    git clone https://github.com/tomeck91/ste-writing.git ~/.claude/skills/ste-writing
    ```
 
-2. Start a new Claude Code session.
-3. Type `/ste-writing`, or ask for text in STE.
+2. Download ASD-STE100 Issue 9 free of charge from https://www.asd-ste100.org.
+3. Install the PDF library: `pip install pymupdf`
+4. Make the dictionary index:
 
-## Dictionary setup
+   ```
+   python ~/.claude/skills/ste-writing/scripts/ste.py --pdf "PDF_PATH" build
+   ```
 
-The writing rules operate without the dictionary. The check script (`scripts/ste.py`) must have the dictionary from the standard.
+5. Start a new Claude Code session and type `/ste-writing`.
 
-1. Download ASD-STE100 Issue 9 free of charge from https://www.asd-ste100.org.
-2. Install the PDF library: `pip install pymupdf`
-3. Set the environment variable `STE_PDF` to the path of the PDF.
-
-The first check makes a dictionary index in `~/.cache/ste100/`.
+Steps 2 to 4 are necessary only for the check script. The writing rules operate without the PDF.
 
 ## Copyright
 
