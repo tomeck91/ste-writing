@@ -43,7 +43,7 @@ If the user does not have the PDF, tell the user to download it free of charge f
 
 ## Step 3: Install the PDF library
 
-The script was tested with Python 3.11. If `python3` is not available, use `python`.
+The script was tested with Python 3.11. On Windows, use `python`, also in Git Bash, because `python3` can open the Microsoft Store. On other systems, use `python` if `python3` is not available. Use the same command in all the steps.
 
 ```bash
 python3 -m pip install pymupdf
@@ -53,7 +53,7 @@ python3 -m pip install pymupdf
 python -m pip install pymupdf
 ```
 
-**Check:** the command `python -c "import pymupdf"` shows no error.
+**Check:** the command `python3 -c "import pymupdf"` (Windows: `python -c "import pymupdf"`) shows no error.
 
 ## Step 4: Make the dictionary index
 
