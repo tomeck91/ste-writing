@@ -22,8 +22,6 @@ git clone https://github.com/tomeck91/ste-writing.git ~/.claude/skills/ste-writi
 git clone https://github.com/tomeck91/ste-writing.git "$env:USERPROFILE\.claude\skills\ste-writing"
 ```
 
-The repository is private. If git shows "Repository not found" or an authentication error, tell the user to get access from the owner and to run `gh auth login`.
-
 If your agent is not Claude Code, use the skills folder of your agent in all the commands.
 
 **Check:** the file `~/.claude/skills/ste-writing/SKILL.md` exists.
