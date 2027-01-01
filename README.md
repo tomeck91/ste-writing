@@ -35,6 +35,8 @@ Clone the repository into my skills folder, then read INSTALL.md in it and obey 
 
 Steps 2 to 4 are necessary only for the check script. The writing rules operate without the PDF.
 
-## Copyright
+## License and copyright
 
-ASD-STE100 is copyright ASD. The rules in `references/rules.md` are a short summary in different words.
+This skill has the [MIT license](LICENSE).
+
+The license is not applicable to the ASD-STE100 standard, which is copyright ASD. This repository does not contain the standard or its dictionary. The rules in `references/rules.md` are a short summary in different words.
