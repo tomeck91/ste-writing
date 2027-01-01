@@ -26,7 +26,7 @@ If your agent is not Claude Code, use the skills folder of your agent in all the
 
 **Check:** the file `~/.claude/skills/ste-writing/SKILL.md` exists.
 
-The writing rules are now available. Steps 2 to 4 are necessary only for the check script.
+The writing rules and the sentence check are now available. Steps 2 to 4 are necessary only for the dictionary: the word check and the `lookup` command.
 
 ## Step 2: Find the PDF of the standard
 

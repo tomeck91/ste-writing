@@ -8,6 +8,7 @@
 The dictionary is copyright ASD, so it is not part of this skill. The first run
 reads it from your own PDF and caches an index in ~/.cache/ste100/.
 PDF path: --pdf, then $STE_PDF, then the default below. "build" needs PyMuPDF.
+Without the PDF, "check" examines the sentence rules only, and "lookup" is not available.
 """
 import argparse
 import json
@@ -22,18 +23,28 @@ POS = r"(?:n|v|adj|adv|pron|art|prep|conj)"
 HEAD = re.compile(rf"^(.+?)\s*\(({POS}(?:\s*,\s*{POS})*)\)\s*,?\s*(.*)$")
 
 
+class NoDictionary(Exception):
+    """The dictionary index does not exist and cannot be built."""
+
+
 # ---------- index ----------
 
 def build(pdf):
+    if not Path(pdf).is_file():
+        raise NoDictionary(f"PDF not found: {pdf}\n"
+                           "Download ASD-STE100 Issue 9 free of charge from https://www.asd-ste100.org\n"
+                           "Then run: ste.py --pdf PATH build")
     try:
         import pymupdf
     except ImportError:
-        sys.exit("PyMuPDF is necessary to build the index: pip install pymupdf")
-    if not Path(pdf).is_file():
-        sys.exit(f"PDF not found: {pdf}\nSet STE_PDF or use --pdf.")
+        raise NoDictionary("PyMuPDF is necessary to build the index: pip install pymupdf")
 
+    try:
+        doc = pymupdf.open(pdf)
+    except Exception as e:                           # damaged file, or not a PDF
+        raise NoDictionary(f"Cannot open {pdf}: {e}")
     entries, current = [], None
-    for page in pymupdf.open(pdf):
+    for page in doc:
         if not re.search(r"Page 2-1-[A-Z]+\d+", page.get_text()):
             continue
         spans = [
@@ -88,6 +99,8 @@ def build(pdf):
             }
             entries.append(current)
 
+    if not entries:                                  # do not cache an empty index
+        raise NoDictionary(f"No dictionary found in {pdf}. Is it ASD-STE100 Issue 9?")
     for i, e in enumerate(entries):
         e["word"] = re.sub(r"(?<=[A-Z])- (?=[A-Z])", "", e["word"])      # line-break hyphen
         stray = re.match(r"^((?:[A-Z]+,?\s+)+|re- \(prefix\)\s+)(?=[a-z])", e["word"])
@@ -225,7 +238,8 @@ def count_words(s):
 
 
 def check(text, kind_opt, entries, unknown):
-    approved, rejected = make_maps(entries)
+    """Without a dictionary (entries is None), examine the sentence rules only."""
+    approved, rejected = make_maps(entries or [])
     findings, vocab, missing, per_para = [], {}, {}, {}
 
     for line, kind, pid, raw in units(text):
@@ -276,6 +290,9 @@ def check(text, kind_opt, entries, unknown):
     print(f"RULES: {len(findings)} possible violation(s)")
     for line, rule, msg, raw in sorted(findings, key=lambda f: f[0]):
         print(f"  line {line} [{rule}] {msg}\n      {raw[:110]}{'...' if len(raw) > 110 else ''}")
+    if entries is None:
+        print("\nWORDS: NOT CHECKED, because there is no dictionary index.")
+        return
     print(f"\nWORDS: {len(vocab)} not approved (ignore technical nouns and technical verbs)")
     for low, (hit, lines) in sorted(vocab.items()):
         alts = " | ".join(f"({e['pos']}) {e['text'][:90]}" for e in hit)
@@ -299,14 +316,24 @@ def main():
     c.add_argument("--unknown", action="store_true", help="also list words that are not in the dictionary")
     a = p.parse_args()
 
-    if a.cmd == "build":
-        e = build(a.pdf)
-        print(f"{sum(x['approved'] for x in e)} approved, {sum(not x['approved'] for x in e)} not approved -> {CACHE}")
-    elif a.cmd == "lookup":
-        lookup(a.words, load(a.pdf))
-    else:
+    if a.cmd == "check":
         text = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8-sig")
-        check(text, a.type, load(a.pdf), a.unknown)
+        try:
+            entries, reason = load(a.pdf), None
+        except NoDictionary as e:
+            entries, reason = None, e
+        check(text, a.type, entries, a.unknown)
+        if reason:
+            print(reason)
+        return
+    try:
+        if a.cmd == "build":
+            e = build(a.pdf)
+            print(f"{sum(x['approved'] for x in e)} approved, {sum(not x['approved'] for x in e)} not approved -> {CACHE}")
+        else:
+            lookup(a.words, load(a.pdf))
+    except NoDictionary as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

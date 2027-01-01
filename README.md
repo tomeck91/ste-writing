@@ -33,7 +33,15 @@ Clone the repository into my skills folder, then read INSTALL.md in it and obey 
 
 5. Start a new Claude Code session and type `/ste-writing`.
 
-Steps 2 to 4 are necessary only for the check script. The writing rules operate without the PDF.
+Steps 2 to 4 are optional:
+
+| Function | Without the PDF | With the PDF |
+|---|---|---|
+| Writing rules | Yes | Yes |
+| Check of the sentence rules | Yes | Yes |
+| Check of the words, and `lookup` | No | Yes |
+
+For strict STE, the PDF is necessary.
 
 ## License and copyright
 

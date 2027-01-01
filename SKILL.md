@@ -113,4 +113,12 @@ Do not use the dictionary or the script, because their word rules are for Englis
 
 ## Script setup
 
-The script reads the dictionary from the user's own PDF and keeps an index in `~/.cache/ste100/`. If there is no index, set `STE_PDF` to the path of the PDF. The first run needs `pip install pymupdf`. The dictionary is copyright ASD: do not copy it into this skill, a repository or a published page.
+`check` always examines the sentence rules, and it does not need the PDF for them. For the word check and for `lookup`, the script must have the dictionary. It reads the dictionary from the user's own PDF and keeps an index in `~/.cache/ste100/`.
+
+If the output shows "WORDS: NOT CHECKED", continue with the rules and the word table in this skill, and tell the user that the words were not checked. For the strict level, tell the user that the dictionary is necessary, and give these steps:
+
+1. Download ASD-STE100 Issue 9 free of charge from https://www.asd-ste100.org.
+2. Install the PDF library: `pip install pymupdf`
+3. Make the index: `python <skill-dir>/scripts/ste.py --pdf PATH build`
+
+The dictionary is copyright ASD: do not copy it into this skill, a repository or a published page.
